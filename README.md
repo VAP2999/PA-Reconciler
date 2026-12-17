@@ -38,7 +38,7 @@ Every event is stored and every decision is written to an audit log, so "why is 
 
 ```
 events: 80,169 (shuffled) | threads: 8
-throughput: ~6,500 events/s (SQLite, single process, sandbox machine)
+throughput: ~9,300 events/s (SQLite, single process, Apple Silicon MacBook Pro)
 final-state accuracy vs ground truth: 100.00% (0 mismatches)
 baseline (naive last-write-wins): 54.47% correct (9,105 PAs left in the wrong status)
 ```
