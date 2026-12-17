@@ -1,0 +1,3 @@
+{"resourceType": "ClaimResponse", "id": "cr-5001", "meta": {"versionId": "2"},
+ "request": {"reference": "Claim/PA-1001"}, "created": "2027-01-04T14:30:00+00:00",
+ "decision": {"code": "approved"}}

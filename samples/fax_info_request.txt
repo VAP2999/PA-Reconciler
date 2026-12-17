@@ -1,0 +1,4 @@
+ACME HEALTH PLAN - PHARMACY PRIOR AUTHORIZATION
+Reference #: PA-1001
+Decision Date: 2027-01-04 09:00
+Additional information is required: please provide recent lab results.
