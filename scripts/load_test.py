@@ -66,10 +66,18 @@ def main() -> None:
     store = Store(db)
     rec = Reconciler(store)
 
+    def timed_apply(e):
+        t0 = time.perf_counter()
+        r = rec.apply(e)
+        return r.outcome.value, (time.perf_counter() - t0) * 1000
+
     start = time.perf_counter()
     with ThreadPoolExecutor(args.threads) as pool:
-        outcomes = Counter(r.outcome.value for r in pool.map(rec.apply, events, chunksize=256))
+        results = list(pool.map(timed_apply, events, chunksize=256))
     elapsed = time.perf_counter() - start
+    outcomes = Counter(o for o, _ in results)
+    lat = sorted(ms for _, ms in results)
+    pct = lambda q: lat[min(len(lat) - 1, int(q * len(lat)))]
 
     conn = store.conn()
     final = {r["pa_id"]: r["status"] for r in conn.execute("SELECT pa_id, status FROM pa_state")}
@@ -78,6 +86,8 @@ def main() -> None:
 
     print(f"PAs: {args.pas:,} | events: {len(events):,} (shuffled) | threads: {args.threads}")
     print(f"elapsed: {elapsed:.1f}s | throughput: {len(events) / elapsed:,.0f} events/s")
+    print(f"per-event latency (incl. lock wait): p50 {pct(0.50):.2f} ms | p95 {pct(0.95):.2f} ms | "
+          f"p99 {pct(0.99):.2f} ms | max {lat[-1]:.2f} ms")
     print("outcomes:", dict(sorted(outcomes.items())))
     print("review queue:", dict(review))
     print(f"final-state accuracy vs ground truth: {(args.pas - mismatches) / args.pas:.2%} "

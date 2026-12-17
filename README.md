@@ -43,6 +43,17 @@ final-state accuracy vs ground truth: 100.00% (0 mismatches)
 baseline (naive last-write-wins): 54.47% correct (9,105 PAs left in the wrong status)
 ```
 
+### Latency under concurrency
+
+`python -m scripts.load_test --threads 1` vs `--threads 8` (Apple Silicon MacBook Pro):
+
+| Threads | Events/s | p50 | p95 | p99 | max |
+|---|---|---|---|---|---|
+| 1 | 7,121 | 0.06 ms | 0.15 ms | 0.95 ms | 133 ms |
+| 8 | 9,323 | 0.06 ms | 0.51 ms | 4.53 ms | 1,793 ms |
+
+Eight threads bought 31% more throughput, but p99 rose about 5x and the worst case reached 1.8 s, while the median didn't move. The likely cause: SQLite allows one writer at a time, so threads queue on the write lock and the cost lands in the tail. On Postgres, locking per PA row would let unrelated PAs proceed in parallel.
+
 The baseline is what a plain `UPDATE status = ?` per message produces on the same stream.
 
 ## Run it
