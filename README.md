@@ -1,5 +1,7 @@
 # PA Status Reconciler
 
+![Demo: one PA, three channels, out-of-order updates](demo.gif)
+
 A small service that keeps one correct status for each prior authorization (PA) when updates arrive from several channels at once: duplicated, late, out of order, or unreadable.
 
 ## Why this problem
